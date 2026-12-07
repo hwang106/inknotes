@@ -500,12 +500,21 @@ el.pin.onclick = togglePin;
 el.unpin.onclick = () => { if (pip) pip.close(); };
 
 // ---------- tools ----------
+// On narrow screens (a phone held upright) the colours fold into one button showing the
+// current ink, which opens them; elsewhere they sit in the toolbar.
+const inkPick = document.createElement("button"), inkPop = document.createElement("div");
+inkPick.type = "button"; inkPick.className = "swatch ink-pick"; inkPick.setAttribute("aria-label", "Ink colour"); inkPick.title = "Ink colour";
+inkPick.onclick = () => setInksOpen(!el.inks.classList.contains("open"));
+inkPop.className = "ink-pop";
+el.inks.append(inkPick, inkPop);
+function setInksOpen(open) { el.inks.classList.toggle("open", open); inkPick.setAttribute("aria-expanded", String(open)); }
+document.addEventListener("pointerdown", e => { if (el.inks.classList.contains("open") && !el.inks.contains(e.target)) setInksOpen(false); });
 INKS.forEach((c, i) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "swatch"; b.style.background = c; b.dataset.color = c;
   b.setAttribute("aria-label", INK_NAMES[i] + " ink"); b.title = INK_NAMES[i] + " ink";
-  b.onclick = () => { settings.color = c; settings.eraser = false; saveSettings(); syncTools(); };
-  el.inks.append(b);
+  b.onclick = () => { settings.color = c; settings.eraser = false; saveSettings(); syncTools(); setInksOpen(false); };
+  inkPop.append(b);
 });
 PAPERS.forEach(name => {
   const b = document.createElement("button");
@@ -515,7 +524,8 @@ PAPERS.forEach(name => {
   el.papers.append(b);
 });
 function syncTools() {
-  el.inks.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", String(!settings.eraser && b.dataset.color === settings.color)));
+  inkPop.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", String(!settings.eraser && b.dataset.color === settings.color)));
+  inkPick.style.background = settings.color; inkPick.setAttribute("aria-pressed", String(!settings.eraser));
   el.eraser.setAttribute("aria-pressed", String(settings.eraser));
   el.touchInk.setAttribute("aria-pressed", String(settings.touchInk));
   el.size.value = settings.size; el.sizeVal.textContent = settings.size + " px";

@@ -48,12 +48,12 @@ body { background: var(--bg); color: var(--fg); font: 14px/1.4 var(--font-body);
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* ---------- shell ---------- */
-.app { height: 100%; display: grid; grid-template-columns: minmax(240px, 300px) 1fr; }
-.app[data-mode="note"] { grid-template-columns: 1fr; }
+.app { height: 100%; display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); }
+.app[data-mode="note"] { grid-template-columns: minmax(0, 1fr); }
 .app[data-mode="note"] .list-pane { display: none; }
 
 .list-pane {
-  display: flex; flex-direction: column; gap: 12px; min-height: 0;
+  display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0;
   background: var(--panel); border-right: 1px solid var(--line);
   padding-block: max(14px, env(safe-area-inset-top, 0px)) 0;
   padding-left: max(14px, env(safe-area-inset-left, 0px));
@@ -109,6 +109,8 @@ h1 { font: 700 1.3rem/1 var(--font-display); margin: 0; letter-spacing: -.01em; 
   border: 2px solid var(--panel); outline: 1px solid var(--line); forced-color-adjust: none;
 }
 .swatch.sq { border-radius: 6px; width: 30px; height: 30px; }
+.ink-pop { display: contents; }
+.ink-pick { display: none; }
 .swatch[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .btn {
@@ -173,11 +175,23 @@ body.pip .back-btn, body.pip .popout-btn { display: none; }
 
 /* ---------- phones ---------- */
 @media (max-width: 760px) {
-  .app { grid-template-columns: 1fr; }
+  .app { grid-template-columns: minmax(0, 1fr); }   /* not 1fr: a long note title would widen the page */
   .app[data-mode="main"][data-view="editor"] .list-pane { display: none; }
   .app[data-mode="main"][data-view="list"] .editor-pane { display: none; }
   .app[data-mode="main"] .back-btn { display: inline-flex; }
   .list-pane { border-right: 0; padding-right: max(14px, env(safe-area-inset-right, 0px)); }
+}
+/* Phones held upright: the ink colours fold into one button so the toolbar stays on one line. */
+@media (max-width: 480px) {
+  .toolbar { gap: 2px; }
+  .inks { position: relative; padding: 0 4px; }
+  .ink-pick { display: block; width: 26px; height: 26px; }
+  .ink-pop {
+    display: none; position: absolute; left: -4px; top: 40px; z-index: 30; gap: 12px; padding: 10px 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+  }
+  .inks.open .ink-pop { display: flex; }
+  .ink-pop .swatch { width: 30px; height: 30px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .card { transition: box-shadow .15s ease; }
